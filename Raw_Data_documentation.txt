@@ -1,0 +1,12 @@
+Variable,Type,Official Definition,Analyst Note
+id,Long,The unique trade identifier.,"Use this for de-duplication. If you collect data from the WebSocket, you may receive duplicate events; deduplicate on id."
+price,Decimal,The price at which the trade was executed.,This is the matching price.
+qty,Decimal,The quantity of the Base Asset traded.,"Example: In BTC/USDT, this is the amount of BTC."
+quoteQty,Decimal,The quantity of the Quote Asset traded.,"Example: In BTC/USDT, this is the amount of USDT. Mathematically, quoteQty ≈ price × qty. Use this column for ""Dollar Volume"" calculations."
+time,Long,Trade timestamp in milliseconds.,Convert to DateTime (UTC). Critical: Do not use the time you received the data; always use this engine timestamp.
+isBuyerMaker,Bool,"""Indicates if the Buy side (the Buyer) was also the market maker (the Maker).""",This is the primary key for determining Trade Direction (Buy vs. Sell). See Section 2.
+isBestMatch,Bool,"""Determines if the price of the trade was the best available on the exchange.""",Generally always True for standard limit order book matching. Safe to ignore for most volume analysis.
+
+
+
+2. Deriving Trade Direction (Buy vs. Sell)In the Binance matching engine, every trade involves a Maker (Passive/Liquidity Provider) and a Taker (Aggressive/Liquidity Consumer).For market analysis, "Buy Volume" is defined as volume where the Buyer was the Aggressor (Taker).You must derive the Side variable using the Inverse Logic of isBuyerMaker.The Logic MatrixisBuyerMakerOfficial MeaningInterpretationClassified AsFALSEBuyer was NOT MakerBuyer was Taker (Aggressive)BUYTRUEBuyer WAS MakerSeller was Taker (Aggressive)SELL
